@@ -684,8 +684,9 @@ edits with go to it: letters, Space, arrows, <kbd>Delete</kbd>, and
 comment is a letter, not a pass, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes typing. Click the
 board, the graph or the move tree to hand those keys back. <kbd>Ctrl</kbd>+<kbd>S</kbd>,
 <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>E</kbd> and
-<kbd>F9</kbd> work everywhere. With a button focused, <kbd>Space</kbd> presses that button,
-as everywhere in GNOME.
+<kbd>F9</kbd> work everywhere. Outside text fields, dialogs and menus, <kbd>Space</kbd>
+always toggles live analysis instead of pressing a focused button or switch; use
+<kbd>Enter</kbd> to activate a focused control.
 
 No dedicated accelerator: switching engine profile, *Preferences*, *Keyboard Shortcuts*,
 *About mirai* and *Editing Tools*. These remain reachable with standard keyboard focus.

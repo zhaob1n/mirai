@@ -493,7 +493,7 @@ token = "…"
 
 ### 文本框获得焦点时
 
-**输入优先。**注释、标签或搜索框获得焦点时，用来输入和编辑的键都交给它：字母、Space、方向键、<kbd>Delete</kbd>，以及 <kbd>Ctrl</kbd>+<kbd>A</kbd>/<kbd>C</kbd>/<kbd>V</kbd>/<kbd>Z</kbd>——因此注释里的 <kbd>p</kbd> 是字母，不是停一手，<kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销的是输入。点击棋盘、胜率图或棋谱树，把这些键交还。<kbd>Ctrl</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>O</kbd>、<kbd>Ctrl</kbd>+<kbd>N</kbd>、<kbd>Ctrl</kbd>+<kbd>E</kbd> 和 <kbd>F9</kbd> 在任何地方都有效。按钮获得焦点时，<kbd>Space</kbd> 会按下该按钮，与 GNOME 中其他程序一致。
+**输入优先。**注释、标签或搜索框获得焦点时，用来输入和编辑的键都交给它：字母、Space、方向键、<kbd>Delete</kbd>，以及 <kbd>Ctrl</kbd>+<kbd>A</kbd>/<kbd>C</kbd>/<kbd>V</kbd>/<kbd>Z</kbd>——因此注释里的 <kbd>p</kbd> 是字母，不是停一手，<kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销的是输入。点击棋盘、胜率图或棋谱树，把这些键交还。<kbd>Ctrl</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>O</kbd>、<kbd>Ctrl</kbd>+<kbd>N</kbd>、<kbd>Ctrl</kbd>+<kbd>E</kbd> 和 <kbd>F9</kbd> 在任何地方都有效。在文本框、弹窗和菜单之外，<kbd>Space</kbd> 始终用于开关实时分析，不再触发当前获得焦点的按钮或开关；需要键盘激活聚焦控件时请用 <kbd>Enter</kbd>。
 
 没有专用快捷键：切换引擎配置、*首选项*、*键盘快捷键*、*关于 mirai* 和*编辑工具*。它们仍可通过标准的键盘焦点操作。
 

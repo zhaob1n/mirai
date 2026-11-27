@@ -446,6 +446,10 @@ pub fn present(
 
     fit_default_size(&window, &winrate);
     window.present();
+    // `present()` moves focus to the first sensitive control in the content area (`switch` in
+    // the editor toolbar, since Undo/Redo start disabled). Clear it so the window opens in
+    // the same focus-free state as clicking the board and no button gets a ring on Space.
+    gtk::prelude::GtkWindowExt::set_focus(&window, None::<&gtk::Widget>);
 
     crate::render_probe::install(&window);
     crate::font_warmup::schedule(&window);
@@ -2824,6 +2828,7 @@ fn install_actions(window: &MiraiWindow, ui: &Ui) {
             app.set_accels_for_action(shortcut.action, &[shortcut.accel]);
         }
     }
+    window.add_controller(capture_shortcuts());
     window.add_controller(view_shortcuts());
     update_editor_actions(ui);
     update_engine_actions(ui);
@@ -2834,8 +2839,12 @@ enum KeyScope {
     /// A GTK application accelerator: the window claims the key in its capture phase,
     /// before the focused widget sees it. Only for combinations no text field uses.
     Global,
+    /// A capture-phase window shortcut for keys a focused button, switch or row would
+    /// otherwise activate on its own (Space), claimed before widgets see it unless a
+    /// text field, popover or dialog owns the focus.
+    Capture,
     /// A local shortcut the window handles in its bubble phase, after the focused widget
-    /// had its chance: a comment, label or search field keeps its letters, Space, arrows,
+    /// had its chance: a comment, label or search field keeps its letters, arrows,
     /// Delete and Ctrl+A/C/V/Z, and the key reaches mirai only when nothing used it.
     View,
 }
@@ -2844,6 +2853,14 @@ struct Shortcut {
     action: &'static str,
     accel: &'static str,
     scope: KeyScope,
+}
+
+const fn capture(action: &'static str, accel: &'static str) -> Shortcut {
+    Shortcut {
+        action,
+        accel,
+        scope: KeyScope::Capture,
+    }
 }
 
 const fn view(action: &'static str, accel: &'static str) -> Shortcut {
@@ -2876,7 +2893,7 @@ const SHORTCUTS: &[Shortcut] = &[
     view("win.next10", "Page_Down"),
     view("win.branch-prev", "Up"),
     view("win.branch-next", "Down"),
-    view("win.toggle-analysis", "space"),
+    capture("win.toggle-analysis", "space"),
     view("win.pass", "p"),
     view("win.undo", "<Control>z"),
     view("win.redo", "<Control><Shift>z"),
@@ -2900,6 +2917,45 @@ const SHORTCUTS: &[Shortcut] = &[
     global("win.new-game", "<Control>n"),
     global("win.score", "<Control>e"),
 ];
+
+/// The window's [`KeyScope::Capture`] shortcuts. Intercepted before the focused widget so
+/// Space toggles analysis instead of activating whatever button, switch or row happens to
+/// hold focus, while still yielding to dialogs, popovers and text fields.
+fn capture_shortcuts() -> gtk::ShortcutController {
+    let controller = gtk::ShortcutController::new();
+    controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+    controller.set_scope(gtk::ShortcutScope::Local);
+    for shortcut in SHORTCUTS.iter().filter(|s| s.scope == KeyScope::Capture) {
+        let action = shortcut.action;
+        controller.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string(shortcut.accel),
+            Some(gtk::CallbackAction::new(move |window, _| {
+                if window
+                    .downcast_ref::<adw::ApplicationWindow>()
+                    .and_then(|w| w.visible_dialog())
+                    .is_some()
+                {
+                    return glib::Propagation::Proceed;
+                }
+                let in_text_or_popover =
+                    window
+                        .root()
+                        .and_then(|root| root.focus())
+                        .is_some_and(|focus| {
+                            is_text_field(&focus)
+                                || focus.is::<gtk::Popover>()
+                                || focus.ancestor(gtk::Popover::static_type()).is_some()
+                        });
+                if in_text_or_popover {
+                    return glib::Propagation::Proceed;
+                }
+                let _ = window.activate_action(action, None);
+                glib::Propagation::Stop
+            })),
+        ));
+    }
+    controller
+}
 
 /// The window's [`KeyScope::View`] shortcuts. Added after the window's own key bindings,
 /// so it runs first among them: an arrow nobody else used navigates the record rather
